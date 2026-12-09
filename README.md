@@ -15,6 +15,19 @@
 | **Facilitate recovery** | `agents/coordinator.js`: safe handover point, 48 h window, one-time code |
 | **Agentic workflow** | 5 cooperating agents + audit trace for every decision (visible in the UI) |
 
+## Evaluation checklist
+
+| Criterion | Evidence in this repo |
+|---|---|
+| **Problem statement** | Every requirement maps to a file in the table above: image, description, time and location matching, autonomous matching, ownership questions, notifications and recovery. A one-click live demo runs the whole flow. |
+| **Code quality** | Small modules with a single job each (`src/agents/*`, `public/js/*`, one stylesheet per concern in `public/css/`). Express is the only runtime dependency. ESLint and Prettier are enforced in CI. See [ARCHITECTURE.md](ARCHITECTURE.md). |
+| **Testing** | 22 automated tests (`npm test`): agents, HTTP API, shared storage, and static frontend checks. Matching accuracy is benchmarked on a development and a held-out set, and CI fails if precision or recall drop below the floor. |
+| **Security** | Strict Content Security Policy with no inline scripts or styles (tested), prompt-injection fencing for LLM input, rate limiting, request size limits, secrets and contacts never returned by the API. See [SECURITY.md](SECURITY.md). |
+| **Accessibility** | axe-core reports 0 violations (WCAG 2.0/2.1 A and AA plus best practices) on all six pages. Skip link, labelled fields, keyboard focus styles, `prefers-reduced-motion` support. Tests also check the HTML for language, labels and alt text. |
+| **Efficiency** | No build step and no framework on the client. Static files are served from the CDN. LLM calls have a timeout and a heuristic fallback, matching runs against open reports only, and the particle animation pauses when off-screen. |
+
+Run everything locally: `npm run lint && npm run format:check && npm test && npm run eval -- --check && npm run eval:holdout -- --check`.
+
 ## Architecture
 
 ```
@@ -123,4 +136,4 @@ What the platform does and does not guarantee:
 
 ## Limitations / next steps
 
-In-memory store (swap `store.js` for Firestore for persistence), simulated notifications, staff review UI for locked cases, image embeddings for large-scale visual search.
+Storage is a small shared snapshot (Redis on Vercel, memory locally); a production system would use a real database. Notifications are simulated, there is no sign-in yet, and the UI has not been tested with a real screen reader. Next: staff review UI for locked cases, image embeddings for large-scale visual search.

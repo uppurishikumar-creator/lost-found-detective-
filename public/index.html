@@ -173,6 +173,18 @@
       <div class="slot" data-pipe-slot></div>
       <div id="result" class="card" hidden aria-live="polite"></div>
       <div class="row"><h2>Open cases</h2><button class="ghost" id="refresh" type="button">Refresh</button></div>
+      <form class="filters" id="case-filters" role="search" aria-label="Filter cases">
+        <label>Search<input id="case-search" type="search" maxlength="60" placeholder="Title, place or category" autocomplete="off"></label>
+        <label>Status
+          <select id="case-status">
+            <option value="">All</option>
+            <option value="pending_verification">Awaiting verification</option>
+            <option value="recovered_pending_pickup">Pickup ready</option>
+            <option value="locked">Locked</option>
+          </select>
+        </label>
+        <p class="muted" id="case-count" role="status" aria-live="polite"></p>
+      </form>
       <div id="cases" class="cases"></div>
     </section>
 

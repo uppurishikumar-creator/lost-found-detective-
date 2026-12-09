@@ -204,6 +204,9 @@ function caseCard(c) {
         el('h3', {}, `${c.lost?.title || 'Lost item'} `, el('span', { class: 'muted', text: `(${c.id})` })),
         el('span', { class: `pill ${tone}`, text: statusText }),
         el('span', { class: 'pill', text: c.found?.category || '' }),
+        c.privacy?.redacted?.length
+          ? el('span', { class: 'pill ok', text: 'Personal info protected' })
+          : null,
         el('p', { class: 'muted', text: `Lost at ${c.lost?.location}; found at ${c.found?.location}.` })
       )
     ),
@@ -224,16 +227,41 @@ function caseCard(c) {
   return card;
 }
 
-export async function loadCases() {
-  const { cases } = await api('/api/cases');
-  const cards = cases.length
-    ? cases.map(caseCard)
+let allCases = [];
+
+const searchText = (c) =>
+  [c.lost?.title, c.lost?.location, c.found?.location, c.found?.category, c.id].join(' ').toLowerCase();
+
+/** Applies the search box and status filter to the cached cases and re-renders the list. */
+export function renderCases() {
+  const query = $('#case-search').value.trim().toLowerCase();
+  const status = $('#case-status').value;
+  const shown = allCases.filter(
+    (c) => (!status || c.status === status) && (!query || searchText(c).includes(query))
+  );
+  const cards = shown.length
+    ? shown.map(caseCard)
     : [
         el('p', {
           class: 'muted',
-          text: 'No cases yet. Report a lost or found item and the Detective will start matching.'
+          text: allCases.length
+            ? 'No cases match your filters.'
+            : 'No cases yet. Report a lost or found item and the Detective will start matching.'
         })
       ];
   $('#cases').replaceChildren(...cards);
+  $('#case-count').textContent = `Showing ${shown.length} of ${allCases.length} case(s)`;
   stagger(cards);
+}
+
+export async function loadCases() {
+  ({ cases: allCases } = await api('/api/cases'));
+  renderCases();
+}
+
+/** Wires the filter controls once at start-up. */
+export function initCaseFilters() {
+  $('#case-search').addEventListener('input', renderCases);
+  $('#case-status').addEventListener('change', renderCases);
+  $('#case-filters').addEventListener('submit', (event) => event.preventDefault());
 }

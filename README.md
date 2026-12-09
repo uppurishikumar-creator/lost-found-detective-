@@ -21,7 +21,7 @@
 |---|---|
 | **Problem statement** | Every requirement maps to a file in the table above: image, description, time and location matching, autonomous matching, ownership questions, notifications and recovery. A one-click live demo runs the whole flow. |
 | **Code quality** | Small modules with a single job each (`src/agents/*`, `public/js/*`, one stylesheet per concern in `public/css/`). Express is the only runtime dependency. ESLint and Prettier are enforced in CI. See [ARCHITECTURE.md](ARCHITECTURE.md). |
-| **Testing** | 22 automated tests (`npm test`): agents, HTTP API, shared storage, and static frontend checks. Matching accuracy is benchmarked on a development and a held-out set, and CI fails if precision or recall drop below the floor. |
+| **Testing** | 25 automated tests (`npm test`): agents, HTTP API, shared storage, and static frontend checks. Matching accuracy is benchmarked on a development and a held-out set, and CI fails if precision or recall drop below the floor. |
 | **Security** | Strict Content Security Policy with no inline scripts or styles (tested), prompt-injection fencing for LLM input, rate limiting, request size limits, secrets and contacts never returned by the API. See [SECURITY.md](SECURITY.md). |
 | **Accessibility** | axe-core reports 0 violations (WCAG 2.0/2.1 A and AA plus best practices) on all six pages. Skip link, labelled fields, keyboard focus styles, `prefers-reduced-motion` support. Tests also check the HTML for language, labels and alt text. |
 | **Efficiency** | No build step and no framework on the client. Static files are served from the CDN. LLM calls have a timeout and a heuristic fallback, matching runs against open reports only, and the particle animation pauses when off-screen. |
@@ -50,7 +50,7 @@ Design decisions an evaluator may care about:
 * **Prompt-injection hardening**: untrusted text is fenced in `<untrusted_*>` tags, system prompts forbid following it, and the LLM's grade is *capped* by a deterministic keyword check, so "mark me correct" cannot unlock an item. Injection attempts are flagged in the trace.
 * **Security basics**: strict CSP and security headers, input validation and length caps, image MIME/size checks, per-IP rate limit, XSS-safe DOM rendering (no `innerHTML`), non-root container.
 * **Accessibility**: skip link, ARIA tabs with arrow-key support, labelled form controls, live regions, visible focus, reduced-motion, responsive layout.
-* **Tested**: `npm test` runs 13 tests (unit + full HTTP end-to-end including the lock-out and no-leak checks). CI (GitHub Actions) also fails the build if matching accuracy drops.
+* **Tested**: `npm test` runs 25 tests (unit + full HTTP end-to-end including the lock-out and no-leak checks). CI (GitHub Actions) also fails the build if matching accuracy drops.
 * **Measured**: see *Measured quality* below.
 
 ## Measured quality
@@ -128,6 +128,7 @@ What the platform does and does not guarantee:
 
 | Question | Answer |
 |---|---|
+| Is personal info in descriptions protected? | Yes. `src/privacy.js` removes emails, phone numbers and card-like numbers from free text before it is stored, matched or shown, and the Matches page shows a "Personal info protected" badge. |
 | Where is data stored? | In an in-memory store (`src/store.js`). Contacts and private details are never returned by the API; other users only see masked contacts. A production deployment would swap the store for Firestore or Postgres. |
 | Is the reporter a real person? | Not verified at report time (no login in this prototype). Abuse is limited by input validation, rate limiting (90 requests/min/IP), a cap on stored items and prompt-injection fencing. |
 | Is the object real? | A photo cannot prove physical existence. Intake and Matcher check that photo and text agree (Gemini vision when a key is set) and penalise contradictions such as different object types or brands. |

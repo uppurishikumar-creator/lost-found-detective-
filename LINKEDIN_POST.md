@@ -6,7 +6,7 @@ How it works:
 - Verifier Agent quizzes the claimant on a private detail only the finder knows
 - Notifier + Recovery Coordinator arrange a safe handover with a one-time code
 
-Built-in safety: prompt-injection guards, no contact or secret leakage, lock-out after failed claims. 13 automated tests, measured precision/recall on a held-out set, accessible UI, deployed live.
+Built-in safety: prompt-injection guards, no contact or secret leakage, lock-out after failed claims. 25 automated tests, measured precision/recall on a held-out set, accessible UI, deployed live.
 
 Live: https://lost-found-detective-ai.vercel.app/
 Code: https://github.com/uppurishikumar-creator/lost-found-detective-

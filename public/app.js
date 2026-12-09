@@ -5,7 +5,7 @@ import { initForms } from './js/views/forms.js';
 import { initDemo } from './js/demo.js';
 import { initPointerEffects } from './js/pointer-effects.js';
 import { initHeroEffects } from './js/hero-effects.js';
-import { loadCases } from './js/views/cases.js';
+import { initCaseFilters, loadCases } from './js/views/cases.js';
 import { loadStatus } from './js/status.js';
 import { $ } from './js/dom.js';
 
@@ -13,6 +13,7 @@ document.documentElement.classList.add('js'); // enables reveal-on-scroll styles
 
 initIntro();
 initForms();
+initCaseFilters();
 initDemo();
 initPointerEffects();
 initHeroEffects();

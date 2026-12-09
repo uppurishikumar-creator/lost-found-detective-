@@ -347,3 +347,19 @@ main {
 .slot:empty {
   display: none;
 }
+
+.filters {
+  display: flex;
+  gap: 14px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+}
+.filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+.filters .muted {
+  margin: 0 0 6px auto;
+}

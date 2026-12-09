@@ -147,6 +147,7 @@ class Orchestrator {
     return {
       passed: false,
       score: g.overall,
+      privacy: { redacted: [...new Set([...(lost?.redactions || []), ...(found?.redactions || [])])] },
       attemptsLeft: Math.max(0, verifier.MAX_ATTEMPTS - c.attempts),
       locked: c.status === 'locked'
     };
@@ -162,6 +163,7 @@ class Orchestrator {
       score: c.score,
       breakdown: c.breakdown,
       reasons: c.reasons,
+      privacy: { redacted: [...new Set([...(lost?.redactions || []), ...(found?.redactions || [])])] },
       attemptsLeft: Math.max(0, verifier.MAX_ATTEMPTS - c.attempts),
       questions: c.questions.map(({ id, text }) => ({ id, text })),
       lost: lost && {

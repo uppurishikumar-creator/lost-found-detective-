@@ -1,4 +1,5 @@
 'use strict';
+const { redactPII } = require('./privacy');
 /** Input validation, sanitisation, prompt-injection hardening and rate limiting. */
 
 const CATEGORIES = [
@@ -84,19 +85,22 @@ function parseLocation(loc) {
 /** Validate a lost/found report payload. */
 function validateReport(body, kind) {
   if (!body || typeof body !== 'object') throw new ValidationError('JSON body required');
-  const description = cleanText(body.description);
+  const cleaned = redactPII(cleanText(body.description));
+  const title = redactPII(cleanText(body.title, 80));
+  const description = cleaned.text;
   if (description.length < 8)
     throw new ValidationError('Please describe the item (at least 8 characters)', 'description');
   const out = {
     kind,
-    title: cleanText(body.title, 80),
+    title: title.text,
     description,
     location: parseLocation(body.location),
     when: parseWhen(body.when, 'when'),
     contactName: cleanText(body.contactName, 60) || 'Anonymous',
     contact: cleanText(body.contact, 120),
     image: parseImage(body.image),
-    injectionFlag: looksLikeInjection(description)
+    injectionFlag: looksLikeInjection(description),
+    redactions: [...new Set([...cleaned.kinds, ...title.kinds])]
   };
   if (!out.contact)
     throw new ValidationError('A contact (email or phone) is required so we can notify you', 'contact');

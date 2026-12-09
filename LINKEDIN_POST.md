@@ -6,9 +6,9 @@ How it works:
 - Verifier Agent quizzes the claimant on a private detail only the finder knows
 - Notifier + Recovery Coordinator arrange a safe handover with a one-time code
 
-Built-in safety: prompt-injection guards, no contact or secret leakage, lock-out after failed claims. 11 automated tests, accessible UI, deployed on Google Cloud Run.
+Built-in safety: prompt-injection guards, no contact or secret leakage, lock-out after failed claims. 13 automated tests, measured precision/recall on a held-out set, accessible UI, deployed live.
 
-Live: <CLOUD_RUN_URL>
-Code: <GITHUB_REPO_URL>
+Live: https://lost-found-detective-ai.vercel.app/
+Code: https://github.com/uppurishikumar-creator/lost-found-detective-
 
-#GenAI #Gemini #AgenticAI #GoogleCloud #CloudRun
+#GenAI #Gemini #AgenticAI #PromptWars #BuildWithAI

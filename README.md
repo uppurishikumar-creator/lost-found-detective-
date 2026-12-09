@@ -2,6 +2,8 @@
 
 **Prompt Wars challenge: The Lost & Found Detective** - an AI-powered Lost & Found platform that matches lost and found items from images, descriptions, timestamps and locations, verifies ownership with relevant questions, notifies users and coordinates recovery through an **agentic workflow**.
 
+**Live demo:** https://lost-found-detective-ai.vercel.app/ (click **Watch a live demo** for a 30-second guided run)
+
 ## Problem -> solution map
 
 | Requirement in the problem statement | Where it is solved |
@@ -106,6 +108,18 @@ gcloud run deploy lost-found-detective --source . --region asia-south1 \
 ## API
 
 `POST /api/lost`, `POST /api/found`, `GET /api/cases`, `GET /api/cases/:id`, `POST /api/cases/:id/verify`, `GET /api/outbox`, `GET /api/items`, `GET /api/stats`, `GET /api/health`. Logs are JSON (Cloud Logging format); the service shuts down gracefully on SIGTERM.
+
+## Trust and verification
+
+What the platform does and does not guarantee:
+
+| Question | Answer |
+|---|---|
+| Where is data stored? | In an in-memory store (`src/store.js`). Contacts and private details are never returned by the API; other users only see masked contacts. A production deployment would swap the store for Firestore or Postgres. |
+| Is the reporter a real person? | Not verified at report time (no login in this prototype). Abuse is limited by input validation, rate limiting (90 requests/min/IP), a cap on stored items and prompt-injection fencing. |
+| Is the object real? | A photo cannot prove physical existence. Intake and Matcher check that photo and text agree (Gemini vision when a key is set) and penalise contradictions such as different object types or brands. |
+| What stops a false claim? | The Verifier asks private-detail questions that only the true owner would know, grades them (LLM grade capped by a deterministic check) and locks the case after 3 failed attempts. Only a pass releases a one-time pickup code and a safe handover point. |
+| What would we add next? | Sign-in (OAuth) for every report and claim, photo provenance checks, a report-abuse flow and a persistent database. |
 
 ## Limitations / next steps
 

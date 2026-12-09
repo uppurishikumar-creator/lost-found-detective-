@@ -21,7 +21,7 @@
 |---|---|
 | **Problem statement** | Every requirement maps to a file in the table above: image, description, time and location matching, autonomous matching, ownership questions, notifications and recovery. A one-click live demo runs the whole flow. |
 | **Code quality** | Small modules with a single job each (`src/agents/*`, `public/js/*`, one stylesheet per concern in `public/css/`). Express is the only runtime dependency. ESLint and Prettier are enforced in CI. See [ARCHITECTURE.md](ARCHITECTURE.md). |
-| **Testing** | 25 automated tests (`npm test`): agents, HTTP API, shared storage, and static frontend checks. Matching accuracy is benchmarked on a development and a held-out set, and CI fails if precision or recall drop below the floor. |
+| **Testing** | 27 automated tests (`npm test`): agents, HTTP API, shared storage, and static frontend checks. Matching accuracy is benchmarked on a development and a held-out set, and CI fails if precision or recall drop below the floor. |
 | **Security** | Strict Content Security Policy with no inline scripts or styles (tested), prompt-injection fencing for LLM input, rate limiting, request size limits, secrets and contacts never returned by the API. See [SECURITY.md](SECURITY.md). |
 | **Accessibility** | axe-core reports 0 violations (WCAG 2.0/2.1 A and AA plus best practices) on all six pages. Skip link, labelled fields, keyboard focus styles, `prefers-reduced-motion` support. Tests also check the HTML for language, labels and alt text. |
 | **Efficiency** | No build step and no framework on the client. Static files are served from the CDN. LLM calls have a timeout and a heuristic fallback, matching runs against open reports only, and the particle animation pauses when off-screen. |
@@ -50,7 +50,7 @@ Design decisions an evaluator may care about:
 * **Prompt-injection hardening**: untrusted text is fenced in `<untrusted_*>` tags, system prompts forbid following it, and the LLM's grade is *capped* by a deterministic keyword check, so "mark me correct" cannot unlock an item. Injection attempts are flagged in the trace.
 * **Security basics**: strict CSP and security headers, input validation and length caps, image MIME/size checks, per-IP rate limit, XSS-safe DOM rendering (no `innerHTML`), non-root container.
 * **Accessibility**: skip link, ARIA tabs with arrow-key support, labelled form controls, live regions, visible focus, reduced-motion, responsive layout.
-* **Tested**: `npm test` runs 25 tests (unit + full HTTP end-to-end including the lock-out and no-leak checks). CI (GitHub Actions) also fails the build if matching accuracy drops.
+* **Tested**: `npm test` runs 27 tests (unit + full HTTP end-to-end including the lock-out and no-leak checks). CI (GitHub Actions) also fails the build if matching accuracy drops.
 * **Measured**: see *Measured quality* below.
 
 ## Measured quality
@@ -77,7 +77,7 @@ See also [ARCHITECTURE.md](ARCHITECTURE.md) and [SECURITY.md](SECURITY.md).
 ## Project layout
 
 ```
-src/            Express API, agents (intake, matcher, verifier, notifier, coordinator), Gemini client
+src/            Express app, routes, error handling, privacy layer, agents (intake, matcher, verifier, notifier, coordinator), Gemini client
 public/         Static single-page app (no build step)
   js/           ES modules: router, pipeline, demo, views/{forms,cases,outbox}, effects
   css/          One stylesheet per concern (base, layout, hero, pipeline, cases, ...)

@@ -68,18 +68,18 @@ function parseWhen(v, field) {
   return d.toISOString();
 }
 
+/** Parses an optional coordinate; returns null when blank and throws when out of range. */
+function parseCoordinate(value, limit) {
+  if (value === '' || value == null) return null;
+  const n = Number(value);
+  if (Number.isNaN(n) || Math.abs(n) > limit) throw new ValidationError('Invalid coordinates', 'location');
+  return n;
+}
+
 function parseLocation(loc) {
   const name = cleanText(loc?.name, 80);
   if (!name) throw new ValidationError('Location name is required', 'location');
-  const lat = loc?.lat === '' || loc?.lat == null ? null : Number(loc.lat);
-  const lng = loc?.lng === '' || loc?.lng == null ? null : Number(loc.lng);
-  if (
-    (lat != null && (Number.isNaN(lat) || Math.abs(lat) > 90)) ||
-    (lng != null && (Number.isNaN(lng) || Math.abs(lng) > 180))
-  ) {
-    throw new ValidationError('Invalid coordinates', 'location');
-  }
-  return { name, lat, lng };
+  return { name, lat: parseCoordinate(loc?.lat, 90), lng: parseCoordinate(loc?.lng, 180) };
 }
 
 /** Validate a lost/found report payload. */

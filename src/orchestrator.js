@@ -50,42 +50,7 @@ class Orchestrator {
     const cases = [];
     for (const m of matches) {
       if (this.store.caseExists(m.lost.id, m.found.id)) continue;
-      const { questions, source } = await verifier.generate(m.found);
-      const c = this.store.addCase({
-        lostId: m.lost.id,
-        foundId: m.found.id,
-        score: Math.round(m.score * 100) / 100,
-        breakdown: m.breakdown,
-        reasons: m.reasons,
-        questions
-      });
-      this.store.trace(c.id, {
-        at: new Date().toISOString(),
-        agent: 'Matcher Agent',
-        summary: `Case opened with score ${(c.score * 100).toFixed(0)}%`,
-        reasons: m.reasons
-      });
-      this.store.trace(c.id, {
-        agent: 'Verifier Agent',
-        summary: `Prepared ${questions.length} ownership questions (${source}). Expected answers kept server-side.`
-      });
-      notifier.send(this.store, 'possible_match', m.lost, {
-        name: m.lost.contactName,
-        score: c.score,
-        title: m.lost.title || 'your item',
-        category: m.lost.fingerprint.category,
-        questions: questions.length,
-        caseId: c.id
-      });
-      notifier.send(this.store, 'finder_heads_up', m.found, {
-        name: m.found.contactName,
-        title: m.found.title || 'the item',
-        caseId: c.id
-      });
-      this.store.trace(c.id, {
-        agent: 'Notifier Agent',
-        summary: 'Owner and finder notified (contact details withheld).'
-      });
+      const c = await this.openCase(m);
       trace('Notifier Agent', `Case ${c.id} opened; both parties notified.`);
       cases.push(c);
     }
@@ -96,11 +61,52 @@ class Orchestrator {
     return { item: rec, cases };
   }
 
+  /** Creates the case for one match, writes its audit trail and notifies both sides. */
+  async openCase(m) {
+    const { questions, source } = await verifier.generate(m.found);
+    const c = this.store.addCase({
+      lostId: m.lost.id,
+      foundId: m.found.id,
+      score: Math.round(m.score * 100) / 100,
+      breakdown: m.breakdown,
+      reasons: m.reasons,
+      questions
+    });
+    this.store.trace(c.id, {
+      at: new Date().toISOString(),
+      agent: 'Matcher Agent',
+      summary: `Case opened with score ${(c.score * 100).toFixed(0)}%`,
+      reasons: m.reasons
+    });
+    this.store.trace(c.id, {
+      agent: 'Verifier Agent',
+      summary: `Prepared ${questions.length} ownership questions (${source}). Expected answers kept server-side.`
+    });
+    notifier.send(this.store, 'possible_match', m.lost, {
+      name: m.lost.contactName,
+      score: c.score,
+      title: m.lost.title || 'your item',
+      category: m.lost.fingerprint.category,
+      questions: questions.length,
+      caseId: c.id
+    });
+    notifier.send(this.store, 'finder_heads_up', m.found, {
+      name: m.found.contactName,
+      title: m.found.title || 'the item',
+      caseId: c.id
+    });
+    this.store.trace(c.id, {
+      agent: 'Notifier Agent',
+      summary: 'Owner and finder notified (contact details withheld).'
+    });
+    return c;
+  }
+
+  /** Grades a claimant's answers and moves the case to pickup, back to open, or to locked. */
   async verify(caseId, answers) {
     const c = this.store.getCase(caseId);
-    if (!c) return { error: 'Case not found', status: 404 };
-    if (c.status === 'locked') return { error: 'Case is locked pending manual review', status: 423 };
-    if (c.status !== 'pending_verification') return { error: `Case already ${c.status}`, status: 409 };
+    const blocked = this.verifyBlocker(c);
+    if (blocked) return blocked;
 
     const found = this.store.getItem(c.foundId);
     const lost = this.store.getItem(c.lostId);
@@ -112,45 +118,61 @@ class Orchestrator {
     });
 
     if (g.passed) {
-      const p = coordinator.plan(found);
-      c.status = 'recovered_pending_pickup';
-      c.handoff = p;
-      found.status = 'matched';
-      lost.status = 'matched';
-      const base = {
-        caseId: c.id,
-        handoverPoint: p.handoverPoint,
-        window: p.window,
-        code: p.code,
-        title: found.title || 'item'
-      };
-      notifier.send(this.store, 'verified', lost, { ...base, name: lost.contactName });
-      notifier.send(this.store, 'verified_finder', found, { ...base, name: found.contactName });
-      this.store.trace(c.id, {
-        agent: 'Recovery Coordinator',
-        summary: `Handover at "${p.handoverPoint}", window ${p.window}. One-time code issued.`
-      });
-      return { passed: true, score: g.overall, handoff: p };
+      const handoff = this.approve(c, lost, found);
+      return { passed: true, score: g.overall, handoff };
     }
-    if (c.attempts >= verifier.MAX_ATTEMPTS) {
-      c.status = 'locked';
-      notifier.send(this.store, 'failed_attempts', lost, {
-        name: lost.contactName,
-        caseId: c.id,
-        attempts: c.attempts
-      });
-      this.store.trace(c.id, {
-        agent: 'Orchestrator',
-        summary: 'Case locked after maximum failed attempts; escalated to staff.'
-      });
-    }
+    if (c.attempts >= verifier.MAX_ATTEMPTS) this.lock(c, lost);
     return {
       passed: false,
       score: g.overall,
-      privacy: { redacted: [...new Set([...(lost?.redactions || []), ...(found?.redactions || [])])] },
       attemptsLeft: Math.max(0, verifier.MAX_ATTEMPTS - c.attempts),
       locked: c.status === 'locked'
     };
+  }
+
+  /** Returns an HTTP-style error when a case cannot be verified right now, otherwise null. */
+  verifyBlocker(c) {
+    if (!c) return { error: 'Case not found', status: 404 };
+    if (c.status === 'locked') return { error: 'Case is locked pending manual review', status: 423 };
+    if (c.status !== 'pending_verification') return { error: `Case already ${c.status}`, status: 409 };
+    return null;
+  }
+
+  /** Ownership proven: plan the handover and tell both sides. */
+  approve(c, lost, found) {
+    const handoff = coordinator.plan(found);
+    c.status = 'recovered_pending_pickup';
+    c.handoff = handoff;
+    found.status = 'matched';
+    lost.status = 'matched';
+    const base = {
+      caseId: c.id,
+      handoverPoint: handoff.handoverPoint,
+      window: handoff.window,
+      code: handoff.code,
+      title: found.title || 'item'
+    };
+    notifier.send(this.store, 'verified', lost, { ...base, name: lost.contactName });
+    notifier.send(this.store, 'verified_finder', found, { ...base, name: found.contactName });
+    this.store.trace(c.id, {
+      agent: 'Recovery Coordinator',
+      summary: `Handover at "${handoff.handoverPoint}", window ${handoff.window}. One-time code issued.`
+    });
+    return handoff;
+  }
+
+  /** Too many failed claims: freeze the case and escalate to staff. */
+  lock(c, lost) {
+    c.status = 'locked';
+    notifier.send(this.store, 'failed_attempts', lost, {
+      name: lost.contactName,
+      caseId: c.id,
+      attempts: c.attempts
+    });
+    this.store.trace(c.id, {
+      agent: 'Orchestrator',
+      summary: 'Case locked after maximum failed attempts; escalated to staff.'
+    });
   }
 
   /** Public projection of a case: no secrets, no contacts, no expected answers. */
@@ -163,26 +185,35 @@ class Orchestrator {
       score: c.score,
       breakdown: c.breakdown,
       reasons: c.reasons,
-      privacy: { redacted: [...new Set([...(lost?.redactions || []), ...(found?.redactions || [])])] },
+      privacy: { redacted: redactedKinds(lost, found) },
       attemptsLeft: Math.max(0, verifier.MAX_ATTEMPTS - c.attempts),
       questions: c.questions.map(({ id, text }) => ({ id, text })),
-      lost: lost && {
-        id: lost.id,
-        title: lost.title,
-        location: lost.location.name,
-        when: lost.when,
-        category: lost.fingerprint?.category
-      },
-      found: found && {
-        id: found.id,
-        location: found.location.name,
-        when: found.when,
-        category: found.fingerprint?.category,
-        hasPhoto: Boolean(found.image)
-      },
+      lost: lost && publicLost(lost),
+      found: found && publicFound(found),
       handoff: c.status === 'recovered_pending_pickup' ? c.handoff : undefined
     };
   }
 }
+
+/** Kinds of personal data removed from either report of a case (never the data itself). */
+function redactedKinds(...items) {
+  return [...new Set(items.flatMap((item) => item?.redactions || []))];
+}
+
+const publicLost = (item) => ({
+  id: item.id,
+  title: item.title,
+  location: item.location.name,
+  when: item.when,
+  category: item.fingerprint?.category
+});
+
+const publicFound = (item) => ({
+  id: item.id,
+  location: item.location.name,
+  when: item.when,
+  category: item.fingerprint?.category,
+  hasPhoto: Boolean(item.image)
+});
 
 module.exports = { Orchestrator };

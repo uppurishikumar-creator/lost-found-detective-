@@ -45,39 +45,48 @@ function parseJson(text) {
  */
 async function askJson({ system, prompt, images = [] }) {
   if (!llmEnabled()) return null;
+  const body = buildBody(system, prompt, images);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const outcome = await callOnce(body);
+    if (outcome.done) return outcome.value;
+  }
+  return null;
+}
+
+function buildBody(system, prompt, images) {
   const parts = [{ text: prompt }];
   for (const img of images) parts.push({ inline_data: { mime_type: img.mime, data: img.data } });
-  const body = {
+  return {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: 'user', parts }],
     generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 1024 }
   };
+}
 
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
-    try {
-      const res = await fetch(ENDPOINT(MODEL), {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        body: JSON.stringify(body),
-        signal: ctrl.signal
-      });
-      if (res.status === 429 || res.status >= 500) {
-        await new Promise((r) => setTimeout(r, 400));
-        continue;
-      }
-      if (!res.ok) return null;
-      const json = await res.json();
-      const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
-      return parseJson(text);
-    } catch {
-      /* timeout / network: retry once */
-    } finally {
-      clearTimeout(timer);
+/** One HTTP attempt. `done: false` means a transient failure worth retrying. */
+async function callOnce(body) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(ENDPOINT(MODEL), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    if (res.status === 429 || res.status >= 500) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return { done: false };
     }
+    if (!res.ok) return { done: true, value: null };
+    const json = await res.json();
+    const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+    return { done: true, value: parseJson(text) };
+  } catch {
+    return { done: false }; // timeout / network error: retry once
+  } finally {
+    clearTimeout(timer);
   }
-  return null;
 }
 
 module.exports = { askJson, llmEnabled, parseJson, MODEL };

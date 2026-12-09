@@ -19,7 +19,12 @@ flowchart LR
 
 | Module | Responsibility |
 |---|---|
-| `src/server.js` | HTTP API, security headers (CSP), rate limiting, structured logs, graceful shutdown |
+| `src/server.js` | Builds the app: middleware order, static files, graceful shutdown |
+| `src/routes.js` | The HTTP API routes (public projections only) |
+| `src/request-log.js` | Structured request logging without bodies or contact details |
+| `src/errors.js` | Final error handler: safe client messages, full detail only in logs |
+| `src/privacy.js` | Removes emails, phone numbers and card-like numbers from free text |
+| `src/security.js` | Validation, sanitising, prompt-injection fencing, rate limit, security headers (CSP) |
 | `src/orchestrator.js` | Runs the agent workflow and writes the audit trace |
 | `src/agents/intake.js` | Photo + text to structured fingerprint (category, colours, brand, marks) |
 | `src/agents/matcher.js` | Explainable scoring: category 25%, text 30%, location 20%, time 15%, Gemini 10% + hard rules |

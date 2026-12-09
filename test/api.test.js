@@ -123,3 +123,24 @@ test('prompt-injection text is flagged but handled as data', async () => {
   assert.equal(r.status, 201);
   assert.ok(r.json.trace.some((s) => s.agent === 'Guard'));
 });
+
+test('unknown API routes return a JSON 404 and unknown cases cannot be verified', async () => {
+  const missing = await fetch(base + '/api/nope');
+  assert.equal(missing.status, 404);
+  assert.deepEqual(await missing.json(), { error: 'Not found' });
+
+  const verify = await post('/api/cases/C_missing/verify', { answers: { q1: 'x' } });
+  assert.equal(verify.status, 404);
+});
+
+test('coordinates are validated and optional', async () => {
+  const body = {
+    description: 'Blue umbrella with a wooden handle',
+    when: when(1),
+    contact: 'u@example.com'
+  };
+  const ok = await post('/api/lost', { ...body, location: { name: 'Gate', lat: '', lng: null } });
+  assert.equal(ok.status, 201);
+  const bad = await post('/api/lost', { ...body, location: { name: 'Gate', lat: 123, lng: 10 } });
+  assert.equal(bad.status, 400);
+});

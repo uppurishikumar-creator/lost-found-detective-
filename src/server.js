@@ -46,9 +46,10 @@ function createApp({ seed = true } = {}) {
 
   const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-  app.get('/api/health', (_req, res) =>
+  app.get('/api/health', (req, res) =>
     res.json({
       ok: true,
+      storage: req.app.locals.persistence ? req.app.locals.persistence.status() : { mode: 'memory' },
       llm: llmEnabled() ? MODEL : 'heuristic-fallback',
       uptimeSec: Math.round(process.uptime())
     })

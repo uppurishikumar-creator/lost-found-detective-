@@ -10,6 +10,7 @@ const { createPersistence } = require('../src/persistence');
 
 const { app, store, ready } = createApp({ seed: true });
 const persistence = createPersistence(store);
+app.locals.persistence = persistence;
 let started = false;
 
 /** Makes sure this instance holds the latest shared state before serving a request. */

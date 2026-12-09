@@ -20,6 +20,24 @@ class Store {
     this.traces = new Map(); // caseId|itemId -> agent steps
   }
 
+  /** Plain-JSON snapshot for shared storage. Photos are dropped to keep it small. */
+  snapshot() {
+    const items = [...this.items.entries()].map(([k, v]) => [k, { ...v, image: null }]);
+    return {
+      items,
+      cases: [...this.cases.entries()],
+      outbox: this.outbox,
+      traces: [...this.traces.entries()]
+    };
+  }
+
+  restore(data) {
+    this.items = new Map(data.items);
+    this.cases = new Map(data.cases);
+    this.outbox = data.outbox;
+    this.traces = new Map(data.traces);
+  }
+
   addItem(item) {
     if (this.items.size >= MAX_ITEMS) {
       const e = new Error('The demo is at capacity. Please try again later.');

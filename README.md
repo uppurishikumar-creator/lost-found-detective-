@@ -94,7 +94,7 @@ The repo is Vercel-ready: `public/` is served as static files and `api/[...path]
 2. Leave the build settings as they are (`vercel.json` configures everything).
 3. Optional: add `GEMINI_API_KEY` under Environment Variables for AI photo matching.
 
-Note: Vercel functions are short-lived, so the in-memory store is per warm instance. It resets on a cold start and demo data is re-seeded automatically. For production, swap `src/store.js` for a database.
+Vercel runs each request on any instance, so cases need shared storage. In the Vercel project go to **Storage**, create an **Upstash Redis** database (free) and connect it; the `KV_REST_API_URL` and `KV_REST_API_TOKEN` variables are added automatically and `src/persistence.js` uses them. Without them the app falls back to in-memory state (fine locally, but cases can disappear between requests on Vercel). Saved state expires after 24 hours and never includes photos.
 
 ## Deploy to Google Cloud Run
 

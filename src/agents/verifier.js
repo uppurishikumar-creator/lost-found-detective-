@@ -24,12 +24,21 @@ function heuristicQuestions(found) {
   const fp = found.fingerprint;
   const qs = [];
   if (found.secretDetail) {
-    qs.push({ text: 'Describe something inside the item (or a hidden mark on it) that is NOT visible from the outside.', expected: [...new Set(T.tokens(found.secretDetail))].slice(0, 8), weight: 2 });
+    qs.push({
+      text: 'Describe something inside the item (or a hidden mark on it) that is NOT visible from the outside.',
+      expected: [...new Set(T.tokens(found.secretDetail))].slice(0, 8),
+      weight: 2
+    });
   }
   const colourBrand = [...fp.colors, fp.brand].filter(Boolean);
-  if (colourBrand.length) qs.push({ text: 'What colour (and brand, if any) is your item?', expected: colourBrand, weight: 1 });
+  if (colourBrand.length)
+    qs.push({ text: 'What colour (and brand, if any) is your item?', expected: colourBrand, weight: 1 });
   const feat = fp.distinguishingFeatures.length ? fp.distinguishingFeatures : fp.keywords.slice(0, 4);
-  qs.push({ text: 'Name one distinguishing feature, sticker, accessory or damage on the item.', expected: [...new Set(feat.flatMap(T.tokens))].slice(0, 8), weight: 1 });
+  qs.push({
+    text: 'Name one distinguishing feature, sticker, accessory or damage on the item.',
+    expected: [...new Set(feat.flatMap(T.tokens))].slice(0, 8),
+    weight: 1
+  });
   return qs.slice(0, 3);
 }
 
@@ -38,13 +47,22 @@ async function generate(found) {
   const raw = await askJson({ system: GEN_SYSTEM, prompt, images: [] });
   let list = Array.isArray(raw?.questions) ? raw.questions : null;
   let source = 'gemini';
-  if (!list || !list.length) { list = heuristicQuestions(found); source = 'heuristic'; }
-  const questions = list.slice(0, 3).map((q, i) => ({
-    id: `q${i + 1}`,
-    text: cleanText(q.text, 200),
-    expected: (Array.isArray(q.expected) ? q.expected : []).map((x) => cleanText(x, 40).toLowerCase()).filter(Boolean).slice(0, 8),
-    weight: q.weight === 2 ? 2 : 1
-  })).filter((q) => q.text);
+  if (!list || !list.length) {
+    list = heuristicQuestions(found);
+    source = 'heuristic';
+  }
+  const questions = list
+    .slice(0, 3)
+    .map((q, i) => ({
+      id: `q${i + 1}`,
+      text: cleanText(q.text, 200),
+      expected: (Array.isArray(q.expected) ? q.expected : [])
+        .map((x) => cleanText(x, 40).toLowerCase())
+        .filter(Boolean)
+        .slice(0, 8),
+      weight: q.weight === 2 ? 2 : 1
+    }))
+    .filter((q) => q.text);
   return { questions, source };
 }
 
@@ -62,12 +80,20 @@ function heuristicGrade(questions, answers) {
 async function grade(questions, answers) {
   const clean = {};
   for (const q of questions) clean[q.id] = cleanText(answers?.[q.id], 300);
-  const prompt = questions.map((q) => `id=${q.id}\nquestion: ${q.text}\nexpected facts: ${q.expected.join(', ')}\nclaimant answer: ${asData(q.id, clean[q.id])}`).join('\n---\n');
+  const prompt = questions
+    .map(
+      (q) =>
+        `id=${q.id}\nquestion: ${q.text}\nexpected facts: ${q.expected.join(', ')}\nclaimant answer: ${asData(q.id, clean[q.id])}`
+    )
+    .join('\n---\n');
   const raw = await askJson({ system: GRADE_SYSTEM, prompt, images: [] });
   let results = Array.isArray(raw?.results) ? raw.results : null;
   let source = 'gemini';
   const h = heuristicGrade(questions, clean);
-  if (!results) { results = h; source = 'heuristic'; }
+  if (!results) {
+    results = h;
+    source = 'heuristic';
+  }
   const scores = questions.map((q) => {
     const r = results.find((x) => x.id === q.id);
     let s = Math.max(0, Math.min(1, Number(r?.score) || 0));
@@ -80,7 +106,12 @@ async function grade(questions, answers) {
   const overall = scores.reduce((a, s) => a + s.score * s.weight, 0) / totalW;
   const secretQ = questions.find((q) => q.weight === 2);
   const secretOk = !secretQ || (scores.find((s) => s.id === secretQ.id)?.score || 0) >= 0.34;
-  return { overall: Math.round(overall * 100) / 100, passed: overall >= PASS_MARK && secretOk, perQuestion: scores, source };
+  return {
+    overall: Math.round(overall * 100) / 100,
+    passed: overall >= PASS_MARK && secretOk,
+    perQuestion: scores,
+    source
+  };
 }
 
 module.exports = { generate, grade, heuristicQuestions, PASS_MARK, MAX_ATTEMPTS };

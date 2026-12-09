@@ -1,0 +1,137 @@
+/* sections */
+.section {
+  margin-top: 56px;
+}
+.sec-title {
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  margin: 0 0 18px;
+  text-align: center;
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+.feat {
+  margin: 0;
+  transition:
+    transform 0.35s var(--ease),
+    border-color 0.35s;
+}
+.feat:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 200, 61, 0.4);
+}
+.fi {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  font-size: 1.5rem;
+  background: linear-gradient(135deg, rgba(255, 200, 61, 0.2), rgba(255, 79, 139, 0.2));
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+  transition: transform 0.4s var(--ease);
+}
+.feat:hover .fi {
+  transform: rotate(-8deg) scale(1.12);
+}
+.feat h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+.feat p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.final {
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(255, 79, 139, 0.12), rgba(56, 217, 255, 0.1));
+  border: 1px solid var(--line);
+}
+.final .btn {
+  margin-top: 14px;
+}
+
+.marquee {
+  overflow: hidden;
+  margin: 6px 0 26px;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.track-m {
+  display: flex;
+  gap: 44px;
+  width: max-content;
+  animation: slide 32s linear infinite;
+}
+.track-m span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  display: flex;
+  gap: 44px;
+  align-items: center;
+}
+.track-m span::after {
+  content: '\2726';
+  color: var(--accent);
+}
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.timeline {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0 0 0 26px;
+  position: relative;
+  display: grid;
+  gap: 16px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(var(--accent), var(--accent2), var(--cyan));
+}
+.timeline li {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin: 0;
+  position: relative;
+}
+.tn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #120d00;
+  box-shadow: 0 0 0 6px rgba(255, 200, 61, 0.12);
+  margin-left: -4px;
+}
+.timeline h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+.timeline p {
+  margin: 0;
+  color: var(--muted);
+}

@@ -12,13 +12,21 @@ const { askJson } = require('../llm');
 const { asData } = require('../security');
 const T = require('../text');
 
-const W = { category: 0.25, text: 0.30, location: 0.20, time: 0.15, semantic: 0.10 };
+const W = { category: 0.25, text: 0.3, location: 0.2, time: 0.15, semantic: 0.1 };
 const THRESHOLD = Number(process.env.MATCH_THRESHOLD || 0.5);
 const TOLERANCE_MS = 30 * 60 * 1000;
+const SEMANTIC_VETO_BELOW = 0.2;
+const SEMANTIC_VETO_PENALTY = 0.1;
+const clamp01 = (n) => Math.max(0, Math.min(1, n));
 
 function categoryScore(a, b) {
   if (a === b) return a === 'other' ? 0.4 : 1;
-  const group = [['bag', 'wallet'], ['id_card', 'wallet'], ['electronics', 'accessory'], ['bag', 'electronics']];
+  const group = [
+    ['bag', 'wallet'],
+    ['id_card', 'wallet'],
+    ['electronics', 'accessory'],
+    ['bag', 'electronics']
+  ];
   return group.some((g) => g.includes(a) && g.includes(b)) ? 0.4 : 0;
 }
 
@@ -26,19 +34,28 @@ function textScore(lost, found) {
   const tl = T.tokens(`${lost.title} ${lost.description}`);
   const tf = T.tokens(`${found.title} ${found.description}`);
   const base = 0.5 * T.jaccard(tl, tf) + 0.5 * T.overlap(tl, tf);
-  const cl = lost.fingerprint.colors, cf = found.fingerprint.colors;
+  const cl = lost.fingerprint.colors,
+    cf = found.fingerprint.colors;
   const colour = cl.length && cf.length ? (cl.some((c) => cf.includes(c)) ? 0.15 : -0.2) : 0;
-  const brand = lost.fingerprint.brand && found.fingerprint.brand
-    ? (lost.fingerprint.brand === found.fingerprint.brand ? 0.1 : -0.1) : 0;
-  const feat = T.overlap(lost.fingerprint.distinguishingFeatures.flatMap(T.tokens), found.fingerprint.distinguishingFeatures.flatMap(T.tokens)) * 0.15;
-  return Math.max(0, Math.min(1, base + colour + brand + feat));
+  const brand =
+    lost.fingerprint.brand && found.fingerprint.brand
+      ? lost.fingerprint.brand === found.fingerprint.brand
+        ? 0.1
+        : -0.1
+      : 0;
+  const feat =
+    T.overlap(
+      lost.fingerprint.distinguishingFeatures.flatMap(T.tokens),
+      found.fingerprint.distinguishingFeatures.flatMap(T.tokens)
+    ) * 0.15;
+  return clamp01(base + colour + brand + feat);
 }
 
 function locationScore(a, b) {
   const km = T.haversineKm(a, b);
   if (km != null) return { score: Math.max(0, 1 - km / 2), note: `${(km * 1000).toFixed(0)} m apart` };
-  const same = a.name.toLowerCase() === b.name.toLowerCase()
-    || T.overlap(T.tokens(a.name), T.tokens(b.name)) >= 0.5;
+  const same =
+    a.name.toLowerCase() === b.name.toLowerCase() || T.overlap(T.tokens(a.name), T.tokens(b.name)) >= 0.5;
   return { score: same ? 1 : 0.2, note: same ? 'same named place' : 'different named places' };
 }
 
@@ -61,15 +78,23 @@ function scorePair(lost, found) {
 
   // Hard evidence rules (general, not dataset specific):
   // 1) both reports name what KIND of object it is and the kinds never overlap (phone vs earbuds) -> different items.
-  const tl = T.itemTypes(`${lost.title} ${lost.description}`), tf = T.itemTypes(`${found.title} ${found.description}`);
+  const tl = T.itemTypes(`${lost.title} ${lost.description}`),
+    tf = T.itemTypes(`${found.title} ${found.description}`);
   const typeConflict = tl.size > 0 && tf.size > 0 && ![...tl].some((x) => tf.has(x));
   if (typeConflict) total = Math.min(total, 0.35);
   // 2) both name a brand and the brands differ -> strong sign of a different item.
-  const brandConflict = Boolean(lost.fingerprint.brand && found.fingerprint.brand && lost.fingerprint.brand !== found.fingerprint.brand);
+  const brandConflict = Boolean(
+    lost.fingerprint.brand && found.fingerprint.brand && lost.fingerprint.brand !== found.fingerprint.brand
+  );
   if (brandConflict) total *= 0.85;
   return {
-    score: Math.max(0, Math.min(1, total)),
-    breakdown: { category: round(cat), description: round(txt), location: round(loc.score), time: round(time.score) },
+    score: clamp01(total),
+    breakdown: {
+      category: round(cat),
+      description: round(txt),
+      location: round(loc.score),
+      time: round(time.score)
+    },
     reasons: [
       cat === 1 ? 'same category' : cat > 0 ? 'related category' : 'different category',
       `description similarity ${(txt * 100).toFixed(0)}%`,
@@ -91,7 +116,10 @@ async function semanticCheck(lost, found) {
   const prompt = `LOST: ${asData('lost', lost.description)} fingerprint=${JSON.stringify(lost.fingerprint)}\nFOUND: ${asData('found', found.description)} fingerprint=${JSON.stringify(found.fingerprint)}\n${images.length === 2 ? 'Image 1 is the lost item, image 2 the found item.' : 'No two-photo comparison available.'}`;
   const raw = await askJson({ system: SYSTEM, prompt, images });
   if (!raw || typeof raw.sameItemLikelihood !== 'number') return null;
-  return { likelihood: Math.max(0, Math.min(1, raw.sameItemLikelihood)), reasoning: String(raw.reasoning || '').slice(0, 200) };
+  return {
+    likelihood: clamp01(raw.sameItemLikelihood),
+    reasoning: String(raw.reasoning || '').slice(0, 200)
+  };
 }
 
 /**
@@ -99,22 +127,28 @@ async function semanticCheck(lost, found) {
  * @returns {Promise<Array<{lost,found,score,breakdown,reasons,semantic}>>}
  */
 async function run(subject, candidates, { useLlm = true, max = 3 } = {}) {
-  const pairs = candidates.map((c) => {
-    const lost = subject.kind === 'lost' ? subject : c;
-    const found = subject.kind === 'found' ? subject : c;
-    return { lost, found, ...scorePair(lost, found), semantic: null };
-  }).sort((a, b) => b.score - a.score);
+  const pairs = candidates
+    .map((c) => {
+      const lost = subject.kind === 'lost' ? subject : c;
+      const found = subject.kind === 'found' ? subject : c;
+      return { lost, found, ...scorePair(lost, found), semantic: null };
+    })
+    .sort((a, b) => b.score - a.score);
 
   const top = pairs.filter((p) => p.score >= THRESHOLD - 0.15).slice(0, max);
   if (useLlm) {
-    await Promise.all(top.map(async (p) => {
-      const s = await semanticCheck(p.lost, p.found);
-      if (!s) return;
-      p.semantic = s;
-      p.reasons.push(`Gemini semantic check ${(s.likelihood * 100).toFixed(0)}%: ${s.reasoning}`);
-      // blend: heuristics keep 90% weight, semantic can add or subtract up to 10 pts
-      p.score = Math.max(0, Math.min(1, p.score * (1 - W.semantic) + s.likelihood * W.semantic * 1.0 + (s.likelihood < 0.2 ? -0.1 : 0)));
-    }));
+    await Promise.all(
+      top.map(async (p) => {
+        const s = await semanticCheck(p.lost, p.found);
+        if (!s) return;
+        p.semantic = s;
+        p.reasons.push(`Gemini semantic check ${(s.likelihood * 100).toFixed(0)}%: ${s.reasoning}`);
+        // Blend: the deterministic score keeps 90% of the weight; Gemini contributes the last 10%.
+        // A confident "not the same item" from Gemini additionally subtracts a veto penalty.
+        const veto = s.likelihood < SEMANTIC_VETO_BELOW ? SEMANTIC_VETO_PENALTY : 0;
+        p.score = clamp01(p.score * (1 - W.semantic) + s.likelihood * W.semantic - veto);
+      })
+    );
     top.sort((a, b) => b.score - a.score);
   }
   return top.filter((p) => p.score >= THRESHOLD);

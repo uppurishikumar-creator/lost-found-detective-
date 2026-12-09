@@ -1,0 +1,4 @@
+/* forms */
+label:focus-within {
+  color: var(--accent);
+}

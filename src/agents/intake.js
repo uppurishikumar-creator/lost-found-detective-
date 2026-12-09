@@ -16,7 +16,10 @@ Reply ONLY with JSON: {"category": one of ${CATEGORIES.join('|')}, "colors": str
 "visualSummary": string (<=160 chars, what the photo shows, or "" if no photo)}`;
 
 function aliasBrand(text) {
-  const w = String(text).toLowerCase().split(/[^a-z0-9]+/).find((x) => BRAND_ALIASES[x]);
+  const w = String(text)
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .find((x) => BRAND_ALIASES[x]);
   return w ? BRAND_ALIASES[w] : null;
 }
 
@@ -35,7 +38,13 @@ function heuristic(report) {
 
 function normalise(raw, fallback) {
   if (!raw || typeof raw !== 'object') return fallback;
-  const arr = (v, n) => (Array.isArray(v) ? v.map((x) => cleanText(x, 60).toLowerCase()).filter(Boolean).slice(0, n) : []);
+  const arr = (v, n) =>
+    Array.isArray(v)
+      ? v
+          .map((x) => cleanText(x, 60).toLowerCase())
+          .filter(Boolean)
+          .slice(0, n)
+      : [];
   return {
     category: CATEGORIES.includes(raw.category) ? raw.category : fallback.category,
     colors: arr(raw.colors, 4),

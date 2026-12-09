@@ -13,7 +13,8 @@ function plan(found, now = new Date()) {
     handoverPoint,
     window: `${now.toISOString().slice(0, 16).replace('T', ' ')} to ${until.toISOString().slice(0, 16).replace('T', ' ')} UTC`,
     code: String(crypto.randomInt(100000, 999999)),
-    safetyNote: 'Meet only at the staffed handover point. Carry a photo ID. Never share the code before arriving.'
+    safetyNote:
+      'Meet only at the staffed handover point. Carry a photo ID. Never share the code before arriving.'
   };
 }
 

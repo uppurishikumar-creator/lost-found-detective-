@@ -59,6 +59,19 @@ npm run eval -- --check # exit code 1 if accuracy falls below the floor (used by
 
 See also [ARCHITECTURE.md](ARCHITECTURE.md) and [SECURITY.md](SECURITY.md).
 
+## Project layout
+
+```
+src/            Express API, agents (intake, matcher, verifier, notifier, coordinator), Gemini client
+public/         Static single-page app (no build step)
+  js/           ES modules: router, pipeline, demo, views/{forms,cases,outbox}, effects
+  css/          One stylesheet per concern (base, layout, hero, pipeline, cases, ...)
+test/           node:test suites (agents + API)
+eval/           Precision/recall benchmark with a held-out set
+```
+
+Quality gates: `npm run lint`, `npm run format:check`, `npm test`, `npm run eval`.
+
 ## Run locally
 
 ```bash

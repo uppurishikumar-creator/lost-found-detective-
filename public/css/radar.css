@@ -1,0 +1,103 @@
+/* radar */
+.radar {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 340px;
+  width: 100%;
+  margin: 0 auto;
+}
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(56, 217, 255, 0.35);
+  inset: 0;
+}
+.r2 {
+  inset: 17%;
+}
+.r3 {
+  inset: 34%;
+}
+.ring {
+  animation: pulse 4s ease-in-out infinite;
+}
+.r2 {
+  animation-delay: -1.3s;
+}
+.r3 {
+  animation-delay: -2.6s;
+}
+@keyframes pulse {
+  50% {
+    border-color: rgba(255, 200, 61, 0.6);
+    transform: scale(1.02);
+  }
+}
+.sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(56, 217, 255, 0.5), transparent 25%);
+  animation: spin 4s linear infinite;
+  mask: radial-gradient(circle, #000 68%, transparent 69%);
+  -webkit-mask: radial-gradient(circle, #000 68%, transparent 69%);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.blip {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent2);
+  box-shadow: 0 0 14px var(--accent2);
+  animation: blip 4s infinite;
+}
+.b1 {
+  left: 68%;
+  top: 24%;
+}
+.b2 {
+  left: 24%;
+  top: 62%;
+  animation-delay: -1.4s;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+}
+.b3 {
+  left: 60%;
+  top: 74%;
+  animation-delay: -2.7s;
+  background: var(--ok);
+  box-shadow: 0 0 14px var(--ok);
+}
+@keyframes blip {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.6);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+.core {
+  position: absolute;
+  inset: 40%;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  background: rgba(7, 8, 13, 0.85);
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  animation: float 3.5s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}

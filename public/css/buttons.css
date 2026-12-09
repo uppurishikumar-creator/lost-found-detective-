@@ -1,0 +1,80 @@
+/* buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border-radius: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--panel2);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+.btn:hover {
+  transform: translateY(-3px);
+}
+.btn.big {
+  padding: 15px 24px;
+  font-size: 1.05rem;
+  border-radius: 16px;
+}
+.btn .arrow {
+  transition: transform 0.3s var(--ease);
+}
+.btn:hover .arrow {
+  transform: translateX(6px);
+}
+.btn.lost {
+  background: linear-gradient(120deg, #ff7a45, #ff4f8b);
+  border: 0;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(255, 79, 139, 0.35);
+}
+.btn.found {
+  background: linear-gradient(120deg, #22d3a5, #38d9ff);
+  border: 0;
+  color: #03161a;
+  box-shadow: 0 10px 30px rgba(56, 217, 255, 0.3);
+}
+.btn.ghost {
+  background: var(--panel2);
+  color: var(--text);
+  margin: 0;
+}
+.btn.ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  animation: shine 4s infinite;
+}
+.btn.ghost::after {
+  display: none;
+}
+.btn .ico {
+  font-size: 1.35rem;
+}
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 22px;
+}

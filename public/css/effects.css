@@ -1,0 +1,111 @@
+/* effects */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: transparent;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--cyan), var(--accent), var(--accent2));
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.card,
+.metrics li {
+  --mx: 50%;
+  --my: 0%;
+}
+.card {
+  background:
+    radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 200, 61, 0.09), transparent 45%),
+    var(--panel);
+}
+.card.report {
+  border: 1.5px solid transparent;
+  background:
+    radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 200, 61, 0.08), transparent 45%)
+      padding-box,
+    linear-gradient(rgba(14, 17, 26, 0.93), rgba(14, 17, 26, 0.93)) padding-box,
+    conic-gradient(
+        from var(--ang),
+        rgba(255, 255, 255, 0.06) 0 55%,
+        var(--cyan),
+        var(--accent),
+        var(--accent2),
+        rgba(255, 255, 255, 0.06)
+      )
+      border-box;
+  animation: ang 7s linear infinite;
+}
+@keyframes ang {
+  to {
+    --ang: 360deg;
+  }
+}
+
+.tabbar {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ind {
+  position: absolute;
+  z-index: 0;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), #ff9f3d);
+  box-shadow: 0 6px 22px rgba(255, 170, 61, 0.35);
+  transition:
+    transform 0.45s var(--ease),
+    width 0.45s var(--ease);
+}
+
+.js .rv {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+}
+.js .rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+.primary,
+.ghost {
+  position: relative;
+  overflow: hidden;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: scale(0);
+  animation: rip 0.65s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rip {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}

@@ -17,13 +17,20 @@ function llmEnabled() {
 
 function parseJson(text) {
   if (typeof text !== 'string') return null;
-  const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  const cleaned = text
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
   try {
     return JSON.parse(cleaned);
   } catch {
     const m = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
     if (m) {
-      try { return JSON.parse(m[0]); } catch { /* fallthrough */ }
+      try {
+        return JSON.parse(m[0]);
+      } catch {
+        /* fallthrough */
+      }
     }
     return null;
   }
@@ -56,7 +63,10 @@ async function askJson({ system, prompt, images = [] }) {
         body: JSON.stringify(body),
         signal: ctrl.signal
       });
-      if (res.status === 429 || res.status >= 500) { await new Promise((r) => setTimeout(r, 400)); continue; }
+      if (res.status === 429 || res.status >= 500) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
       if (!res.ok) return null;
       const json = await res.json();
       const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';

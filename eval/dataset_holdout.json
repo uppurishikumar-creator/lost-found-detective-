@@ -1,31 +1,178 @@
 {
   "note": "Held-out set written BEFORE the item-type and brand-conflict rules were added and never used for tuning. Report this number as the honest estimate.",
   "lost": [
-    {"id":"L1","title":"Red Skybags trolley bag","description":"Red Skybags cabin trolley bag with a yellow luggage tag","place":"Main Gate","hoursAgo":20},
-    {"id":"L2","title":"Casio watch","description":"Silver Casio wrist watch with a scratched glass","place":"Sports Ground","hoursAgo":8},
-    {"id":"L3","title":"Laptop charger","description":"Black Lenovo laptop charger with white tape on the cable","place":"Computer Lab Block","hoursAgo":14},
-    {"id":"L4","title":"Yellow rain jacket","description":"Yellow rain jacket with a hood and a torn pocket","place":"Main Gate","hoursAgo":30},
-    {"id":"L5","title":"Gold ring","description":"Thin gold ring with a small red stone","place":"Auditorium","hoursAgo":22},
-    {"id":"L6","title":"Tiffin box","description":"Green steel tiffin with three containers","place":"Canteen","hoursAgo":6},
-    {"id":"L7","title":"Power bank","description":"White Mi power bank 10000 mAh with a sticker","place":"Central Library","hoursAgo":11},
-    {"id":"L8","title":"Black umbrella","description":"Large black umbrella with a bent rib","place":"Computer Lab Block","hoursAgo":5},
-    {"id":"L9","title":"Blue Samsung phone","description":"Blue Samsung Galaxy phone with a cracked back","place":"Auditorium","hoursAgo":9},
-    {"id":"L10","title":"Brown handbag","description":"Brown leather handbag with a gold zip","place":"Sports Ground","hoursAgo":7},
-    {"id":"L11","title":"Maths textbook","description":"Thick maths textbook with a green cover","place":"Central Library","hoursAgo":10}
+    {
+      "id": "L1",
+      "title": "Red Skybags trolley bag",
+      "description": "Red Skybags cabin trolley bag with a yellow luggage tag",
+      "place": "Main Gate",
+      "hoursAgo": 20
+    },
+    {
+      "id": "L2",
+      "title": "Casio watch",
+      "description": "Silver Casio wrist watch with a scratched glass",
+      "place": "Sports Ground",
+      "hoursAgo": 8
+    },
+    {
+      "id": "L3",
+      "title": "Laptop charger",
+      "description": "Black Lenovo laptop charger with white tape on the cable",
+      "place": "Computer Lab Block",
+      "hoursAgo": 14
+    },
+    {
+      "id": "L4",
+      "title": "Yellow rain jacket",
+      "description": "Yellow rain jacket with a hood and a torn pocket",
+      "place": "Main Gate",
+      "hoursAgo": 30
+    },
+    {
+      "id": "L5",
+      "title": "Gold ring",
+      "description": "Thin gold ring with a small red stone",
+      "place": "Auditorium",
+      "hoursAgo": 22
+    },
+    {
+      "id": "L6",
+      "title": "Tiffin box",
+      "description": "Green steel tiffin with three containers",
+      "place": "Canteen",
+      "hoursAgo": 6
+    },
+    {
+      "id": "L7",
+      "title": "Power bank",
+      "description": "White Mi power bank 10000 mAh with a sticker",
+      "place": "Central Library",
+      "hoursAgo": 11
+    },
+    {
+      "id": "L8",
+      "title": "Black umbrella",
+      "description": "Large black umbrella with a bent rib",
+      "place": "Computer Lab Block",
+      "hoursAgo": 5
+    },
+    {
+      "id": "L9",
+      "title": "Blue Samsung phone",
+      "description": "Blue Samsung Galaxy phone with a cracked back",
+      "place": "Auditorium",
+      "hoursAgo": 9
+    },
+    {
+      "id": "L10",
+      "title": "Brown handbag",
+      "description": "Brown leather handbag with a gold zip",
+      "place": "Sports Ground",
+      "hoursAgo": 7
+    },
+    {
+      "id": "L11",
+      "title": "Maths textbook",
+      "description": "Thick maths textbook with a green cover",
+      "place": "Central Library",
+      "hoursAgo": 10
+    }
   ],
   "found": [
-    {"id":"F1","title":"Red suitcase","description":"Red hard-shell trolley suitcase, Skybags, yellow tag on the handle","place":"Main Gate","hoursAgo":16},
-    {"id":"F2","title":"Watch","description":"Silver wrist watch Casio found near the track, glass is cracked","place":"Sports Ground","hoursAgo":6},
-    {"id":"F3","title":"Charger","description":"Black charger with white tape on the wire, Lenovo","place":"Computer Lab Block","hoursAgo":10},
-    {"id":"F4","title":"Jacket","description":"Yellow jacket with a torn pocket left on a bench","place":"Main Gate","hoursAgo":24},
-    {"id":"F5","title":"Ring","description":"Small gold ring with a red stone found in the corridor","place":"Auditorium","hoursAgo":20},
-    {"id":"F6","title":"Lunch box","description":"Green steel lunchbox with 3 compartments","place":"Canteen","hoursAgo":3},
-    {"id":"F7","title":"Powerbank","description":"White Xiaomi power bank with a sticker on the back","place":"Central Library","hoursAgo":9},
-    {"id":"F8","title":"Umbrella","description":"Black umbrella with a broken rib","place":"Computer Lab Block","hoursAgo":2},
-    {"id":"F9","title":"Blue Samsung earbuds","description":"Blue Samsung Galaxy earbuds case found on the stairs","place":"Auditorium","hoursAgo":5},
-    {"id":"F10","title":"Brown wallet","description":"Brown leather wallet with a zip","place":"Sports Ground","hoursAgo":4},
-    {"id":"F11","title":"Silver ring","description":"Silver ring with a blue stone","place":"Canteen","hoursAgo":4},
-    {"id":"F12","title":"Grey Dell laptop","description":"Grey Dell laptop with a sticker on the lid","place":"Computer Lab Block","hoursAgo":3}
+    {
+      "id": "F1",
+      "title": "Red suitcase",
+      "description": "Red hard-shell trolley suitcase, Skybags, yellow tag on the handle",
+      "place": "Main Gate",
+      "hoursAgo": 16
+    },
+    {
+      "id": "F2",
+      "title": "Watch",
+      "description": "Silver wrist watch Casio found near the track, glass is cracked",
+      "place": "Sports Ground",
+      "hoursAgo": 6
+    },
+    {
+      "id": "F3",
+      "title": "Charger",
+      "description": "Black charger with white tape on the wire, Lenovo",
+      "place": "Computer Lab Block",
+      "hoursAgo": 10
+    },
+    {
+      "id": "F4",
+      "title": "Jacket",
+      "description": "Yellow jacket with a torn pocket left on a bench",
+      "place": "Main Gate",
+      "hoursAgo": 24
+    },
+    {
+      "id": "F5",
+      "title": "Ring",
+      "description": "Small gold ring with a red stone found in the corridor",
+      "place": "Auditorium",
+      "hoursAgo": 20
+    },
+    {
+      "id": "F6",
+      "title": "Lunch box",
+      "description": "Green steel lunchbox with 3 compartments",
+      "place": "Canteen",
+      "hoursAgo": 3
+    },
+    {
+      "id": "F7",
+      "title": "Powerbank",
+      "description": "White Xiaomi power bank with a sticker on the back",
+      "place": "Central Library",
+      "hoursAgo": 9
+    },
+    {
+      "id": "F8",
+      "title": "Umbrella",
+      "description": "Black umbrella with a broken rib",
+      "place": "Computer Lab Block",
+      "hoursAgo": 2
+    },
+    {
+      "id": "F9",
+      "title": "Blue Samsung earbuds",
+      "description": "Blue Samsung Galaxy earbuds case found on the stairs",
+      "place": "Auditorium",
+      "hoursAgo": 5
+    },
+    {
+      "id": "F10",
+      "title": "Brown wallet",
+      "description": "Brown leather wallet with a zip",
+      "place": "Sports Ground",
+      "hoursAgo": 4
+    },
+    {
+      "id": "F11",
+      "title": "Silver ring",
+      "description": "Silver ring with a blue stone",
+      "place": "Canteen",
+      "hoursAgo": 4
+    },
+    {
+      "id": "F12",
+      "title": "Grey Dell laptop",
+      "description": "Grey Dell laptop with a sticker on the lid",
+      "place": "Computer Lab Block",
+      "hoursAgo": 3
+    }
   ],
-  "truePairs": [["L1","F1"],["L2","F2"],["L3","F3"],["L4","F4"],["L5","F5"],["L6","F6"],["L7","F7"],["L8","F8"]]
+  "truePairs": [
+    ["L1", "F1"],
+    ["L2", "F2"],
+    ["L3", "F3"],
+    ["L4", "F4"],
+    ["L5", "F5"],
+    ["L6", "F6"],
+    ["L7", "F7"],
+    ["L8", "F8"]
+  ]
 }

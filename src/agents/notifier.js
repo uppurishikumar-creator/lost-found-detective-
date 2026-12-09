@@ -31,11 +31,22 @@ const TEMPLATES = {
 
 function send(store, type, to, data) {
   const t = TEMPLATES[type](data);
-  return store.notify({ type, to: to.contactName, channel: /@/.test(to.contact) ? 'email' : 'sms', toMasked: mask(to.contact), subject: t.subject, body: t.body, caseId: data.caseId });
+  return store.notify({
+    type,
+    to: to.contactName,
+    channel: /@/.test(to.contact) ? 'email' : 'sms',
+    toMasked: mask(to.contact),
+    subject: t.subject,
+    body: t.body,
+    caseId: data.caseId
+  });
 }
 
 function mask(c) {
-  if (/@/.test(c)) { const [u, d] = c.split('@'); return `${u.slice(0, 2)}***@${d}`; }
+  if (/@/.test(c)) {
+    const [u, d] = c.split('@');
+    return `${u.slice(0, 2)}***@${d}`;
+  }
   return `${'*'.repeat(Math.max(0, c.length - 3))}${c.slice(-3)}`;
 }
 

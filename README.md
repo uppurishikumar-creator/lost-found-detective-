@@ -84,6 +84,16 @@ npm test
 
 The app is pre-seeded with demo reports (a laptop bag match is ready to verify). Use the **Fill demo example** buttons: report the lost phone, then the found phone, then answer the questions (e.g. "golden retriever puppy wallpaper").
 
+## Deploy to Vercel
+
+The repo is Vercel-ready: `public/` is served as static files and `api/[...path].js` runs the same Express app as a serverless function.
+
+1. Push to GitHub, then on vercel.com choose **Add New, Project** and import the repo.
+2. Leave the build settings as they are (`vercel.json` configures everything).
+3. Optional: add `GEMINI_API_KEY` under Environment Variables for AI photo matching.
+
+Note: Vercel functions are short-lived, so the in-memory store is per warm instance. It resets on a cold start and demo data is re-seeded automatically. For production, swap `src/store.js` for a database.
+
 ## Deploy to Google Cloud Run
 
 ```bash

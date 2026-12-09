@@ -6,7 +6,7 @@ module.exports = [
   { ignores: ['node_modules/**', 'eval/dataset*.json'] },
   js.configs.recommended,
   {
-    files: ['src/**/*.js', 'test/**/*.js', 'eval/**/*.js', 'eslint.config.js'],
+    files: ['api/**/*.js', 'src/**/*.js', 'test/**/*.js', 'eval/**/*.js', 'eslint.config.js'],
     languageOptions: { sourceType: 'commonjs', ecmaVersion: 2023, globals: { ...globals.node } },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],

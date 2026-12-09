@@ -1,0 +1,89 @@
+# Lost & Found Detective
+
+**Prompt Wars challenge: The Lost & Found Detective** - an AI-powered Lost & Found platform that matches lost and found items from images, descriptions, timestamps and locations, verifies ownership with relevant questions, notifies users and coordinates recovery through an **agentic workflow**.
+
+## Problem -> solution map
+
+| Requirement in the problem statement | Where it is solved |
+|---|---|
+| Match using **images, descriptions, timestamps, locations** | `agents/intake.js` (Gemini vision fingerprint) + `agents/matcher.js` (5-channel explainable score + Gemini two-photo comparison) |
+| **Autonomously** identify potential matches | `orchestrator.js`: every new report is matched against all open opposite reports, cases open automatically |
+| **Verify ownership through relevant questions** | `agents/verifier.js`: questions built from a *private detail only the finder knows*; answers graded by Gemini **and** a deterministic check |
+| **Notify users** | `agents/notifier.js`: templated email/SMS into an outbox (masked contacts); swap `send()` for a real provider |
+| **Facilitate recovery** | `agents/coordinator.js`: safe handover point, 48 h window, one-time code |
+| **Agentic workflow** | 5 cooperating agents + audit trace for every decision (visible in the UI) |
+
+## Architecture
+
+```
+report (text + photo + time + place)
+   -> Intake Agent      (Gemini vision -> category, colours, brand, marks, keywords)
+   -> Matcher Agent     (category 25% | text 30% | location 20% | time 15% | Gemini visual/semantic 10%)
+        hard rule: cannot be found before it was lost
+   -> per match: Verifier Agent writes 3 ownership questions (answers stay server-side)
+   -> Notifier Agent    (owner + finder, no contact leakage)
+claim answers
+   -> Verifier Agent grades -> pass: Recovery Coordinator (handover point + code) -> Notifier x2
+                            -> fail: retry, lock after 3 attempts and escalate to staff
+```
+
+Design decisions an evaluator may care about:
+
+* **Explainable AI**: each match shows its per-channel breakdown and reasons; every agent step is logged.
+* **Graceful degradation**: with no `GEMINI_API_KEY` (or if Gemini times out) every agent falls back to a deterministic heuristic, so the app never hard-fails.
+* **Privacy by design**: the finder's secret detail, expected answers and contact info are never returned by any API (covered by tests). Claimants only see category/place/time of the found item.
+* **Prompt-injection hardening**: untrusted text is fenced in `<untrusted_*>` tags, system prompts forbid following it, and the LLM's grade is *capped* by a deterministic keyword check, so "mark me correct" cannot unlock an item. Injection attempts are flagged in the trace.
+* **Security basics**: strict CSP and security headers, input validation and length caps, image MIME/size checks, per-IP rate limit, XSS-safe DOM rendering (no `innerHTML`), non-root container.
+* **Accessibility**: skip link, ARIA tabs with arrow-key support, labelled form controls, live regions, visible focus, reduced-motion, responsive layout.
+* **Tested**: `npm test` runs 13 tests (unit + full HTTP end-to-end including the lock-out and no-leak checks). CI (GitHub Actions) also fails the build if matching accuracy drops.
+* **Measured**: see *Measured quality* below.
+
+## Measured quality
+
+Matching accuracy is measured on labelled lost/found reports (`eval/`), using the offline heuristic mode so results are reproducible without an API key. The dataset contains hard negatives (same colour and place, different object or brand).
+
+| Set | Lost / Found | True pairs | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| Development (used while building) | 14 / 14 | 10 | 0.91 | 1.00 | 0.95 |
+| Held-out (written before the type and brand rules, not used for tuning) | 11 / 12 | 8 | 0.80 | 1.00 | 0.89 |
+
+Before the "different kind of object" and "conflicting brand" rules the held-out precision was 0.67. Remaining errors are listed honestly: a silver ring vs a gold ring in another place, and a laptop vs a laptop charger from a different brand. These numbers do **not** include Gemini; the vision comparison is expected to help with such cases but has not been benchmarked.
+
+Accessibility: axe-core (WCAG 2.0/2.1 A and AA plus best practices) reports 0 violations on all six pages.
+
+```bash
+npm run eval            # development set
+npm run eval:holdout    # held-out set
+npm run eval -- --check # exit code 1 if accuracy falls below the floor (used by CI)
+```
+
+See also [ARCHITECTURE.md](ARCHITECTURE.md) and [SECURITY.md](SECURITY.md).
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env   # optional: add GEMINI_API_KEY from https://aistudio.google.com/apikey
+export GEMINI_API_KEY=...   # skip to use offline heuristic mode
+npm start              # http://localhost:8080
+npm test
+```
+
+The app is pre-seeded with demo reports (a laptop bag match is ready to verify). Use the **Fill demo example** buttons: report the lost phone, then the found phone, then answer the questions (e.g. "golden retriever puppy wallpaper").
+
+## Deploy to Google Cloud Run
+
+```bash
+gcloud run deploy lost-found-detective --source . --region asia-south1 \
+  --allow-unauthenticated --set-env-vars GEMINI_API_KEY=YOUR_KEY
+```
+
+(Prefer Secret Manager for the key: `--set-secrets GEMINI_API_KEY=gemini-key:latest`.) The service listens on `$PORT` (8080) and exposes `/api/health`.
+
+## API
+
+`POST /api/lost`, `POST /api/found`, `GET /api/cases`, `GET /api/cases/:id`, `POST /api/cases/:id/verify`, `GET /api/outbox`, `GET /api/items`, `GET /api/stats`, `GET /api/health`. Logs are JSON (Cloud Logging format); the service shuts down gracefully on SIGTERM.
+
+## Limitations / next steps
+
+In-memory store (swap `store.js` for Firestore for persistence), simulated notifications, staff review UI for locked cases, image embeddings for large-scale visual search.

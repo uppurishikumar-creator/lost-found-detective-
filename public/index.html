@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lost &amp; Found Detective | AI agents that match, verify and return lost items</title>
+  <meta name="description" content="A multi-agent AI Lost & Found platform: Gemini vision reads photos, an explainable matcher pairs lost and found reports, a verifier checks ownership, and a coordinator arranges a safe handover.">
+  <meta name="theme-color" content="#07080d">
+  <meta property="og:title" content="Lost & Found Detective">
+  <meta property="og:description" content="Five cooperating AI agents that match, verify and return belongings.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <header class="top">
+    <a class="brand" href="#/" aria-label="Lost and Found Detective - home"><span class="logo" aria-hidden="true">&#128269;</span><strong>Lost &amp; Found Detective</strong></a>
+    <nav class="nav" aria-label="Main">
+      <span class="ind" aria-hidden="true"></span>
+      <a href="#/" data-nav="home">Home</a>
+      <a href="#/lost" data-nav="lost">Report lost</a>
+      <a href="#/found" data-nav="found">Report found</a>
+      <a href="#/cases" data-nav="cases">Matches</a>
+      <a href="#/outbox" data-nav="outbox">Notifications</a>
+      <a href="#/how" data-nav="how">How it works</a>
+    </nav>
+    <div class="status" aria-live="polite"><span id="llmBadge" class="badge"><i class="dot"></i><span>checking...</span></span></div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ HOME ============ -->
+    <section class="view" data-route="home" data-title="Lost & Found Detective | AI agents that match, verify and return lost items" aria-labelledby="h-home">
+      <div class="hero">
+        <canvas id="net" class="net" aria-hidden="true"></canvas>
+        <div class="hero-copy">
+          <p class="eyebrow">Multi-agent AI for lost belongings</p>
+          <h1 id="h-home" aria-label="Every lost item has a story. Our agents finish it.">Every lost <span class="rot" aria-hidden="true"><span id="rotWord">item</span></span> has a story.<br><span class="grad">Our agents finish it.</span></h1>
+          <p class="lead">Five cooperating AI agents match photos, descriptions, time and place, verify the true owner with private questions, and arrange a safe handover.</p>
+          <div class="cta">
+            <a class="btn big lost" href="#/lost"><span class="ico" aria-hidden="true">&#128561;</span>I lost something<span class="arrow" aria-hidden="true">&rarr;</span></a>
+            <a class="btn big found" href="#/found"><span class="ico" aria-hidden="true">&#128591;</span>I found something<span class="arrow" aria-hidden="true">&rarr;</span></a>
+            <button class="btn ghost" id="demoBtn" type="button"><span aria-hidden="true">&#9654;</span> Watch a live demo</button>
+          </div>
+          <ul class="metrics" aria-label="Live statistics">
+            <li><b id="m-lost" data-n="0">0</b><span>lost reports</span></li>
+            <li><b id="m-found" data-n="0">0</b><span>found reports</span></li>
+            <li><b id="m-cases" data-n="0">0</b><span>matches</span></li>
+            <li><b id="m-rec" data-n="0">0</b><span>recovered</span></li>
+          </ul>
+        </div>
+        <div class="radar" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <span class="sweep"></span>
+          <span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span>
+          <span class="core">&#128269;</span>
+        </div>
+      </div>
+
+      <div class="marquee" aria-hidden="true"><div class="track-m">
+        <span>Gemini vision</span><span>Explainable matching</span><span>Ownership quiz</span><span>Prompt-injection guard</span><span>Private details never leave the server</span><span>Autonomous agents</span><span>One-time handover code</span>
+        <span>Gemini vision</span><span>Explainable matching</span><span>Ownership quiz</span><span>Prompt-injection guard</span><span>Private details never leave the server</span><span>Autonomous agents</span><span>One-time handover code</span>
+      </div></div>
+
+      <div class="slot" data-pipe-slot></div>
+
+      <section class="section rv" aria-labelledby="h-feat">
+        <h2 id="h-feat" class="sec-title">Built to actually return things</h2>
+        <div class="features">
+          <article class="card feat"><span class="fi" aria-hidden="true">&#128247;</span><h3>Sees the photo</h3><p>Gemini vision turns a picture into colours, brand, marks and stickers, then compares lost and found photos side by side.</p></article>
+          <article class="card feat"><span class="fi" aria-hidden="true">&#129504;</span><h3>Explains every match</h3><p>Category, description, distance, timing and visual similarity each get a score, so nobody has to trust a black box.</p></article>
+          <article class="card feat"><span class="fi" aria-hidden="true">&#128273;</span><h3>Verifies the owner</h3><p>Questions come from a private detail only the finder entered. Wrong answers lock the case after three tries.</p></article>
+          <article class="card feat"><span class="fi" aria-hidden="true">&#128737;</span><h3>Hard to trick</h3><p>Report text is fenced from the model, and the AI's grade is capped by a deterministic check. "Mark me correct" does nothing.</p></article>
+          <article class="card feat"><span class="fi" aria-hidden="true">&#128276;</span><h3>Tells both sides</h3><p>Owner and finder are notified automatically, without ever seeing each other's contact details.</p></article>
+          <article class="card feat"><span class="fi" aria-hidden="true">&#129309;</span><h3>Arranges the handover</h3><p>A staffed pickup point, a 48-hour window and a one-time code close the loop safely.</p></article>
+        </div>
+      </section>
+
+      <section class="section rv final" aria-labelledby="h-cta">
+        <h2 id="h-cta" class="sec-title">See the agents solve a case</h2>
+        <p class="muted">One click files a lost report, a found report, answers the ownership quiz and hands over the item.</p>
+        <button class="btn big lost" id="demoBtn2" type="button"><span aria-hidden="true">&#9654;</span> Run the live demo</button>
+      </section>
+    </section>
+
+    <!-- ============ LOST ============ -->
+    <section class="view" data-route="lost" data-title="Report a lost item | Lost & Found Detective" aria-labelledby="h-lost" hidden>
+      <header class="page-head"><p class="eyebrow">Step 1 of the recovery</p><h1 id="h-lost" class="page-title">Report a lost item</h1><p class="lead">Tell the Detective what you lost. The more detail and the better the photo, the sharper the match.</p></header>
+      <div class="slot" data-pipe-slot></div>
+      <div class="split">
+        <form id="form-lost" class="card report" novalidate data-kind="lost" aria-label="Lost item report">
+          <div class="row"><h2>Item details</h2><button type="button" class="ghost" data-demo="lost">Fill demo example</button></div>
+          <div class="grid">
+            <label>Item name<input name="title" maxlength="80" placeholder="e.g. Black laptop bag"></label>
+            <label>Your name<input name="contactName" maxlength="60" autocomplete="name"></label>
+            <label class="wide">Description <span class="req" aria-hidden="true">*</span><textarea name="description" rows="3" maxlength="600" required placeholder="Colour, brand, stickers, what was inside..."></textarea></label>
+            <label>Where did you lose it? <span class="req" aria-hidden="true">*</span><input name="location" list="places" required placeholder="e.g. Central Library"></label>
+            <label>When? <span class="req" aria-hidden="true">*</span><input name="when" type="datetime-local" required></label>
+            <label>Email or phone <span class="req" aria-hidden="true">*</span><input name="contact" required maxlength="120" autocomplete="email" placeholder="you@example.com"></label>
+            <label>Photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          </div>
+          <img class="preview" alt="" hidden>
+          <p class="err" role="alert"></p>
+          <button class="primary" type="submit"><span>Send the Detective</span></button>
+        </form>
+        <aside class="card aside" aria-label="Tips">
+          <h2>What happens next</h2>
+          <ol class="steps-mini">
+            <li>Intake reads your photo and text.</li>
+            <li>Matcher compares every found report.</li>
+            <li>You answer a short ownership quiz.</li>
+            <li>You get a pickup point and code.</li>
+          </ol>
+          <h3>Tips for a better match</h3>
+          <ul class="tips"><li>Mention colour, brand and any stickers.</li><li>Add a clear photo if you have one.</li><li>Pick the place that is closest to where you last had it.</li></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ FOUND ============ -->
+    <section class="view" data-route="found" data-title="Report a found item | Lost & Found Detective" aria-labelledby="h-found" hidden>
+      <header class="page-head"><p class="eyebrow">Be the reason it gets home</p><h1 id="h-found" class="page-title">Report a found item</h1><p class="lead">Describe what you found and add one private detail only the real owner would know.</p></header>
+      <div class="slot" data-pipe-slot></div>
+      <div class="split">
+        <form id="form-found" class="card report" novalidate data-kind="found" aria-label="Found item report">
+          <div class="row"><h2>Item details</h2><button type="button" class="ghost" data-demo="found">Fill demo example</button></div>
+          <div class="grid">
+            <label>Item name<input name="title" maxlength="80" placeholder="e.g. Brown wallet"></label>
+            <label>Your name<input name="contactName" maxlength="60" autocomplete="name"></label>
+            <label class="wide">Public description <span class="req" aria-hidden="true">*</span><textarea name="description" rows="3" maxlength="600" required placeholder="What anyone could see: colour, type, marks"></textarea></label>
+            <label class="wide">Private detail (never shown to claimants)<input name="secretDetail" maxlength="200" placeholder="Something only the owner would know, e.g. contents, a hidden mark"></label>
+            <label>Where found? <span class="req" aria-hidden="true">*</span><input name="location" list="places" required></label>
+            <label>When? <span class="req" aria-hidden="true">*</span><input name="when" type="datetime-local" required></label>
+            <label>Handover point<input name="handoverPoint" maxlength="80" placeholder="e.g. Security desk"></label>
+            <label>Email or phone <span class="req" aria-hidden="true">*</span><input name="contact" required maxlength="120" autocomplete="email"></label>
+            <label>Photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          </div>
+          <img class="preview" alt="" hidden>
+          <p class="err" role="alert"></p>
+          <button class="primary" type="submit"><span>Submit found item</span></button>
+        </form>
+        <aside class="card aside" aria-label="Privacy">
+          <h2>Your privacy is protected</h2>
+          <ul class="tips"><li>The private detail is used only to write quiz questions. It is never sent to anyone.</li><li>Your contact details are masked in every notification.</li><li>The owner must pass the quiz before they see the handover point.</li></ul>
+          <h3>Good private details</h3>
+          <ul class="tips"><li>Something inside a bag or wallet</li><li>A wallpaper, note or hidden mark</li><li>A serial number ending</li></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ CASES ============ -->
+    <section class="view" data-route="cases" data-title="Matches and verification | Lost & Found Detective" aria-labelledby="h-cases" hidden>
+      <header class="page-head"><p class="eyebrow">Autonomous matching</p><h1 id="h-cases" class="page-title">Matches &amp; verification</h1><p class="lead">Every possible match comes with an explained score. Answer the ownership questions to unlock pickup.</p></header>
+      <div class="slot" data-pipe-slot></div>
+      <div id="result" class="card" hidden aria-live="polite"></div>
+      <div class="row"><h2>Open cases</h2><button class="ghost" id="refresh" type="button">Refresh</button></div>
+      <div id="cases" class="cases"></div>
+    </section>
+
+    <!-- ============ OUTBOX ============ -->
+    <section class="view" data-route="outbox" data-title="Notifications | Lost & Found Detective" aria-labelledby="h-outbox" hidden>
+      <header class="page-head"><p class="eyebrow">Notifier agent</p><h1 id="h-outbox" class="page-title">Notifications</h1><p class="lead">Simulated email and SMS. Contact details are masked and never shared between the owner and the finder.</p></header>
+      <div id="outbox"></div>
+    </section>
+
+    <!-- ============ HOW ============ -->
+    <section class="view" data-route="how" data-title="How it works | Lost & Found Detective" aria-labelledby="h-how" hidden>
+      <header class="page-head"><p class="eyebrow">Under the hood</p><h1 id="h-how" class="page-title">How it works</h1><p class="lead">Five specialised agents hand a case from one to the next. Every step is logged and explainable.</p></header>
+      <ol class="timeline">
+        <li class="card rv"><span class="tn">1</span><div><h2>Intake Agent</h2><p>Gemini vision and language turn a photo plus free text into a structured fingerprint: category, colours, brand, distinguishing marks and keywords.</p></div></li>
+        <li class="card rv"><span class="tn">2</span><div><h2>Matcher Agent</h2><p>Scores category (25%), description (30%), location (20%), time (15%) and a Gemini semantic and photo comparison (10%). An item can never be found before it was lost.</p></div></li>
+        <li class="card rv"><span class="tn">3</span><div><h2>Verifier Agent</h2><p>Writes ownership questions from the finder's private detail and grades the claimant. The expected answers never leave the server, and the AI's grade is capped by a deterministic check.</p></div></li>
+        <li class="card rv"><span class="tn">4</span><div><h2>Notifier Agent</h2><p>Messages both sides with masked contacts. Nothing sensitive appears in a message body.</p></div></li>
+        <li class="card rv"><span class="tn">5</span><div><h2>Recovery Coordinator</h2><p>Chooses a staffed handover point, a 48-hour window and a one-time code, then closes the loop with both parties.</p></div></li>
+      </ol>
+      <section class="section rv" aria-labelledby="h-trust">
+        <h2 id="h-trust" class="sec-title">Trust and safety</h2>
+        <div class="features">
+          <article class="card feat"><span class="fi" aria-hidden="true">&#128274;</span><h3>Secrets stay secret</h3><p>Private details, expected answers and contact info are never returned by any API.</p></article>
+          <article class="card feat"><span class="fi" aria-hidden="true">&#128683;</span><h3>Lock-out</h3><p>Three failed claims lock a case and escalate it to staff.</p></article>
+          <article class="card feat"><span class="fi" aria-hidden="true">&#9889;</span><h3>Graceful fallback</h3><p>If Gemini is unreachable every agent falls back to a deterministic method, so the service never goes down.</p></article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <datalist id="places">
+    <option value="Central Library"><option value="Canteen"><option value="Sports Ground"><option value="Main Gate"><option value="Computer Lab Block"><option value="Auditorium">
+  </datalist>
+
+  <!-- shared agent pipeline: moved into the active page by the router -->
+  <section id="pipelineBox" class="pipeline" aria-label="Agent pipeline status">
+    <ol id="pipeline">
+      <li data-agent="intake"><span class="node">1</span><b>Intake</b><small>Reads photo + text</small></li>
+      <li data-agent="matcher"><span class="node">2</span><b>Matcher</b><small>Scores candidates</small></li>
+      <li data-agent="verifier"><span class="node">3</span><b>Verifier</b><small>Ownership quiz</small></li>
+      <li data-agent="notifier"><span class="node">4</span><b>Notifier</b><small>Tells both sides</small></li>
+      <li data-agent="coordinator"><span class="node">5</span><b>Coordinator</b><small>Safe handover</small></li>
+    </ol>
+    <p id="pipeNote" class="pipe-note" aria-live="polite">Agents idle. Submit a report to wake them up.</p>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div><strong>Lost &amp; Found Detective</strong><p>Match. Verify. Return.</p></div>
+      <p class="muted">Private details and contact information never leave the server.</p>
+      <nav aria-label="Footer"><a href="#/lost">Report lost</a><a href="#/found">Report found</a><a href="#/cases">Matches</a><a href="#/how">How it works</a></nav>
+    </div>
+  </footer>
+  <noscript><p class="noscript">Lost &amp; Found Detective needs JavaScript to run its interactive agents.</p></noscript>
+  <script src="app.js?v=4"></script>
+</body>
+</html>

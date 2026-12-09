@@ -1,0 +1,36 @@
+{
+  "note": "Hand-written, labelled lost/found reports. Hours are 'hours before now'. truePairs lists the genuine owner/finder pairs; everything else must NOT match. Includes hard negatives (same colour/category, different place or brand).",
+  "lost": [
+    {"id":"L1","title":"Black Dell laptop bag","description":"Black Dell laptop backpack with a red keychain and a mountain sticker on the front pocket","place":"Central Library","hoursAgo":30},
+    {"id":"L2","title":"Student ID card","description":"College ID card in a blue lanyard, name Karthik, CSE department","place":"Canteen","hoursAgo":20},
+    {"id":"L3","title":"iPhone 13","description":"Midnight blue iPhone 13 in a clear case with a cracked screen protector","place":"Sports Ground","hoursAgo":10},
+    {"id":"L4","title":"Brown leather wallet","description":"Brown leather wallet with a college ID and some cash","place":"Main Gate","hoursAgo":40},
+    {"id":"L5","title":"Silver keys","description":"Bunch of keys on a silver ring with a Honda key fob","place":"Computer Lab Block","hoursAgo":15},
+    {"id":"L6","title":"Blue water bottle","description":"Blue Milton steel water bottle with a dent at the bottom","place":"Auditorium","hoursAgo":50},
+    {"id":"L7","title":"Black earbuds","description":"Black boAt earbuds in a charging case with a scratch","place":"Central Library","hoursAgo":6},
+    {"id":"L8","title":"Grey hoodie","description":"Grey Nike hoodie size L with a white logo","place":"Sports Ground","hoursAgo":25},
+    {"id":"L9","title":"Chemistry notebook","description":"Blue spiral notebook with chemistry notes and the name Priya on the cover","place":"Canteen","hoursAgo":12},
+    {"id":"L10","title":"Spectacles","description":"Black rectangular spectacles in a brown case","place":"Auditorium","hoursAgo":7},
+    {"id":"L11","title":"Green jacket","description":"Green rain jacket with a hood","place":"Main Gate","hoursAgo":5},
+    {"id":"L12","title":"Calculator","description":"Casio scientific calculator, black","place":"Computer Lab Block","hoursAgo":8},
+    {"id":"L13","title":"Pink water bottle","description":"Pink plastic bottle with a cartoon sticker","place":"Sports Ground","hoursAgo":9},
+    {"id":"L14","title":"Blue notebook","description":"Blue notebook with maths notes","place":"Central Library","hoursAgo":3}
+  ],
+  "found": [
+    {"id":"F1","title":"Black backpack","description":"Black backpack with a red keychain near the reading hall, small mountain sticker","place":"Central Library","hoursAgo":26},
+    {"id":"F2","title":"ID card with lanyard","description":"Found a blue lanyard with a college id card, CSE department","place":"Canteen","hoursAgo":18},
+    {"id":"F3","title":"Mobile phone","description":"Found an Apple phone in a transparent case near the cricket nets, screen protector is cracked","place":"Sports Ground","hoursAgo":8},
+    {"id":"F4","title":"Wallet","description":"Brown wallet left on the bench near the gate","place":"Main Gate","hoursAgo":36},
+    {"id":"F5","title":"Keys","description":"Honda car key with a few other keys on a silver keyring","place":"Computer Lab Block","hoursAgo":12},
+    {"id":"F6","title":"Bottle","description":"Found a blue steel flask, Milton brand, dented","place":"Auditorium","hoursAgo":45},
+    {"id":"F7","title":"Earphones case","description":"boat wireless earbuds in a black case found on a library table","place":"Central Library","hoursAgo":4},
+    {"id":"F8","title":"Hoodie","description":"Grey Nike sweatshirt left on the bleachers","place":"Sports Ground","hoursAgo":20},
+    {"id":"F9","title":"Notebook","description":"Blue spiral notebook, has the name Priya on the cover","place":"Canteen","hoursAgo":9},
+    {"id":"F10","title":"Glasses","description":"Black frame glasses in a brown case on a seat","place":"Auditorium","hoursAgo":5},
+    {"id":"F11","title":"Black backpack","description":"Black Wildcraft backpack with a blue zipper, found near the parking area","place":"Main Gate","hoursAgo":2},
+    {"id":"F12","title":"Red umbrella","description":"Red folding umbrella with a wooden handle","place":"Canteen","hoursAgo":3},
+    {"id":"F13","title":"Silver watch","description":"Casio silver wrist watch found at the counter","place":"Canteen","hoursAgo":3},
+    {"id":"F14","title":"Black phone","description":"Black Samsung phone with a blue case","place":"Central Library","hoursAgo":2}
+  ],
+  "truePairs": [["L1","F1"],["L2","F2"],["L3","F3"],["L4","F4"],["L5","F5"],["L6","F6"],["L7","F7"],["L8","F8"],["L9","F9"],["L10","F10"]]
+}

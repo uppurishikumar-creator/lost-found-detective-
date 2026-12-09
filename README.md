@@ -88,7 +88,7 @@ The app is pre-seeded with demo reports (a laptop bag match is ready to verify).
 
 ## Deploy to Vercel
 
-The repo is Vercel-ready: `public/` is served as static files and `api/[...path].js` runs the same Express app as a serverless function.
+The repo is Vercel-ready: `public/` is served as static files and `api/index.js` runs the same Express app as a serverless function.
 
 1. Push to GitHub, then on vercel.com choose **Add New, Project** and import the repo.
 2. Leave the build settings as they are (`vercel.json` configures everything).

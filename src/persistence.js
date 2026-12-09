@@ -7,9 +7,15 @@
 const KEY = 'lfd:state:v1';
 const TTL_SECONDS = 24 * 60 * 60;
 
+/** Finds a variable by suffix so a prefix such as STORAGE_ added by the host still works. */
+function envBySuffix(...suffixes) {
+  const name = Object.keys(process.env).find((key) => suffixes.some((suffix) => key.endsWith(suffix)));
+  return name ? process.env[name] : undefined;
+}
+
 function config() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = envBySuffix('KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL');
+  const token = envBySuffix('KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN');
   return url && token ? { url, token } : null;
 }
 
